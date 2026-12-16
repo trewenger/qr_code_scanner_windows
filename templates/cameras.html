@@ -1,0 +1,15 @@
+<!doctype html>
+<title>Cameras</title>
+<span>
+    <a href="/">home</a>
+    <a href="/video_feed">video</a>
+    <a href="/cameras">cameras</a>
+</span>
+
+<h1>List of cameras</h1>
+
+<ul>
+    {% for c in cameras %}
+        <li>{{ c }}</li>
+    {% endfor %}
+</ul>

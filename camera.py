@@ -3,6 +3,9 @@ from cv2_enumerate_cameras import enumerate_cameras
 from pyzbar.pyzbar import decode, ZBarSymbol
 from config import Config
 
+def list_cameras():
+    return [c.name for c in enumerate_cameras(cv2.CAP_MSMF)]
+
 def get_camera_id(camera_name:str=Config.CAMERA_NAME):
     """ returns a camera's index within the current windows system. """
     for camera in enumerate_cameras(cv2.CAP_MSMF):
