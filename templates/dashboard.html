@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<div class="camera-controls">
+    <label for="camera-select">Camera</label>
+    <select id="camera-select" disabled>
+        <option>Waiting for camera permission…</option>
+    </select>
+</div>
+
+<div class="video-container">
+    <video id="camera-video" autoplay muted playsinline></video>
+    <canvas id="camera-overlay"></canvas>
+    <p id="camera-status" class="camera-status">Starting camera…</p>
+</div>
+
+<div>
+    <p>
+        Card not scanning? Input it below instead:
+    </p>
+
+    <form class="card-id-form">
+        <label for="card-id">Card ID</label>
+        <input id="card-id" type="text" maxlength="5" minlength="5">
+    </form>
+
+    <button>
+        Submit
+    </button>
+</div>
+
+<dialog id="scan-dialog">
+    <h2>QR code detected</h2>
+    <p id="scan-value" class="scan-value"></p>
+    <form method="dialog">
+        <button autofocus>Scan again</button>
+    </form>
+</dialog>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/zxing-wasm/zxing-reader.iife.js') }}"></script>
+<script>
+    window.ZXING_WASM_URL = "{{ url_for('static', filename='vendor/zxing-wasm/zxing_reader.wasm') }}";
+</script>
+<script src="{{ url_for('static', filename='js/scanner.js') }}"></script>
+{% endblock %}

@@ -1,15 +1,44 @@
-<!doctype html>
-<title>Cameras</title>
-<span>
-    <a href="/">home</a>
-    <a href="/video_feed">video</a>
-    <a href="/cameras">cameras</a>
-</span>
+{% extends "base.html" %}
 
+{% block title %}Cameras{% endblock %}
+
+{% block content %}
 <h1>List of cameras</h1>
+<p>Cameras available to this browser on this device.</p>
 
-<ul>
-    {% for c in cameras %}
-        <li>{{ c }}</li>
-    {% endfor %}
+<ul id="camera-list">
+    <li>Loading…</li>
 </ul>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    (async () => {
+        const list = document.getElementById('camera-list');
+
+        function show(items) {
+            list.replaceChildren(...items.map(text => {
+                const li = document.createElement('li');
+                li.textContent = text;
+                return li;
+            }));
+        }
+
+        if (!navigator.mediaDevices?.enumerateDevices) {
+            show(['Camera access needs HTTPS (or localhost) in a supported browser.']);
+            return;
+        }
+
+        try {
+            // Device names are hidden until the page has camera permission, so ask briefly.
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            stream.getTracks().forEach(t => t.stop());
+        } catch (err) {
+            // Fall through: we can still list devices, just without names.
+        }
+
+        const cams = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput');
+        show(cams.length ? cams.map((c, i) => c.label || `Camera ${i + 1}`) : ['No cameras found.']);
+    })();
+</script>
+{% endblock %}
