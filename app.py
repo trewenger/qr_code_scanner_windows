@@ -22,7 +22,7 @@ def cameras():
     return render_template('cameras.html', cameras=cameras)
 
 def main():
-    app.run('127.0.0.1', 5000, False)
+    app.run('127.0.0.1', 5000, debug=True)
 
 if __name__ == "__main__":
     main()
