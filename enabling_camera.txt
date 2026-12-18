@@ -1,0 +1,48 @@
+● The app is stopped and port 5000 is free.
+
+  Kiosk mode can hide or block the camera permission prompt, so allow the camera by policy beforehand. I haven't tested these steps on a Surface.
+
+  1. Allow the camera in Windows
+
+  Go to Settings > Privacy & security > Camera and turn on:
+  - Camera access
+  - Let apps access your camera
+  - Let desktop apps access your camera (Chrome needs this one)
+
+  2. Allow the camera in Chrome
+
+  Run this in PowerShell as administrator on the Surface:
+
+  $chrome = 'HKLM:\SOFTWARE\Policies\Google\Chrome'
+  New-Item -Path "$chrome\VideoCaptureAllowedUrls" -Force | Out-Null
+  Set-ItemProperty "$chrome\VideoCaptureAllowedUrls" -Name '1' -Value 'https://rwas01'
+
+  Only for testing against your PC over http, also run this in the same window:
+
+  Set-ItemProperty "$chrome\VideoCaptureAllowedUrls" -Name '2' -Value 'http://192.168.0.101:5000'
+  New-Item -Path "$chrome\OverrideSecurityRestrictionsOnInsecureOrigin" -Force | Out-Null
+  Set-ItemProperty "$chrome\OverrideSecurityRestrictionsOnInsecureOrigin" -Name '1' -Value 'http://192.168.0.101:5000'
+
+  This replaces the Edge flag I mentioned earlier. Remove both entries when you finish testing. If your IT team already sets these policies through Group Policy, have them add the addresses there instead.
+
+  3. Check it in a normal window first
+
+  1. Close every Chrome window and reopen Chrome.
+  2. Open chrome://policy, click Reload policies, and confirm the entries show OK.
+  3. Open the scan page and tap Open a new work order. The camera should start without a prompt.
+  4. Pick the rear camera if it isn't already selected. Chrome remembers the choice for that Windows user and site address.
+
+  For RWAS01, the page must also load without a certificate warning. If there is one, install your internal CA certificate on the Surface.
+
+  4. Start kiosk mode
+
+  Close all Chrome windows first, or Chrome may open a normal window instead. Then run:
+
+  & "C:\Program Files\Google\Chrome\Application\chrome.exe" --kiosk "https://rwas01/routing-cards/scan"
+
+  - For testing: use http://192.168.0.101:5000/routing-cards/scan instead, with the app running on your PC.
+  - To exit: press Alt+F4.
+  - To start at sign-in: press Win+R, enter shell:startup, and put a shortcut there with the same target and --kiosk option.
+  - Don't add --incognito: the camera choice and dark mode setting would be lost each time Chrome closes.
+
+  The scan page isn't on RWAS01 yet because the scanner work hasn't been committed or deployed. Until then, use your PC's address.
